@@ -1,16 +1,6 @@
-function resetarEstilosInput(inputElement) {
-  const container = inputElement.closest(
-    ".form-item, .select-item, .form-item-radio",
-  );
-
-  if (container) {
-    container.classList.remove("error");
-    container.style.removeProperty("--error-message");
-  }
-}
+// Evento ao enviar o formulário
 
 const form = document.querySelector(".contato-form");
-
 form.addEventListener("submit", (event) => {
   let isValid = true;
 
@@ -23,7 +13,7 @@ form.addEventListener("submit", (event) => {
   );
   requiredInputs.forEach((input) => {
     if (!input.value.trim()) {
-      showError(input, "Campo obrigatório");
+      mostrarErro(input, "Campo obrigatório");
       isValid = false;
     }
   });
@@ -33,13 +23,13 @@ form.addEventListener("submit", (event) => {
 
   if (idadeValue <= 0 || idadeValue > 120) {
     // Verifica limites
-    showError(idadeInput, "Idade inválida (1-120)");
+    mostrarErro(idadeInput, "Idade inválida (1-120)");
     isValid = false;
   }
 
   const genero = form.querySelector('input[name="genero"]:checked');
   if (!genero) {
-    showError(form.querySelector(".form-item-radio"), "Selecione uma opção");
+    mostrarErro(form.querySelector(".form-item-radio"), "Selecione uma opção");
     isValid = false;
   }
 
@@ -50,12 +40,12 @@ form.addEventListener("submit", (event) => {
     var email = document.getElementById("input-email").value;
     const urlBase = "https://wa.me/5531995326439";
 
-    var url = `${urlBase}?text=Olá! Meu nome é ${nome}, estou entrando em contato sobre o trabalho apresentado. E-mail: ${email}`;
+    var url = `${urlBase}?text=Olá! Meu nome é ${nome}, entrando em contato sobre o trabalho apresentado. E-mail: ${email}`;
     window.open(url, "_blank");
   }
 });
 
-function showError(element, message) {
+function mostrarErro(element, message) {
   const container = element.closest(
     ".form-item, .select-item, .form-item-radio",
   );
@@ -64,3 +54,87 @@ function showError(element, message) {
     container.classList.add("error");
   }
 }
+
+function resetarEstilosInput(inputElement) {
+  const container = inputElement.closest(
+    ".form-item, .select-item, .form-item-radio",
+  );
+
+  if (container) {
+    container.classList.remove("error");
+    container.style.removeProperty("--error-message");
+  }
+}
+
+// DADOS DE CIDADE E ESTADO
+
+// FUNÇÕES DE BUSCA NA API DO IBGE
+
+async function fetchEstados() {
+  try {
+    const resposta = await fetch(
+      `https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome`,
+    );
+    if (!resposta.ok) throw new Error(`Erro: ${resposta.status}`);
+    return await resposta.json();
+  } catch (erro) {
+    console.error("Erro ao buscar estados:", erro.message);
+    return [];
+  }
+}
+
+async function fetchMunicipiosPorEstado(estadoId) {
+  try {
+    const resposta = await fetch(
+      `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${estadoId}/municipios?orderBy=nome`,
+    );
+    if (!resposta.ok) throw new Error(`Erro: ${resposta.status}`);
+    return await resposta.json();
+  } catch (erro) {
+    console.error("Erro ao buscar municípios:", erro.message);
+    return [];
+  }
+}
+
+// FUNÇÕES DE INTERAÇÃO (DOM)
+
+async function atualizarSeletorMunicipios(estadoId) {
+  const municipioSelect = document.getElementById("municipio-select");
+  if (!municipioSelect) return;
+
+  if (!estadoId) {
+    municipioSelect.innerHTML = `<option value="">Selecione um estado primeiro</option>`;
+    return;
+  }
+
+  let htmlConteudo = `<option value="">Selecione uma cidade</option>`;
+  const listaMunicipios = await fetchMunicipiosPorEstado(estadoId);
+
+  for (const municipio of listaMunicipios) {
+    htmlConteudo += `<option value="${municipio.id}">${municipio.nome}</option>`;
+  }
+
+  municipioSelect.innerHTML = htmlConteudo;
+}
+
+async function inicializarSeletorEstados() {
+  const estadoSelect = document.getElementById("estado-select");
+  if (!estadoSelect) return;
+
+  let htmlConteudo = `<option value="">Selecione um estado</option>`;
+  const listaEstados = await fetchEstados();
+
+  for (const estado of listaEstados) {
+    htmlConteudo += `<option value="${estado.id}">${estado.nome}</option>`;
+  }
+
+  estadoSelect.innerHTML = htmlConteudo;
+
+  // O evento apenas chama a função responsável por atualizar as cidades
+  estadoSelect.addEventListener("change", function () {
+    atualizarSeletorMunicipios(this.value);
+  });
+}
+
+// Inicializa o fluxo do formulário
+inicializarSeletorEstados();
