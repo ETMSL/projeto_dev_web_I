@@ -16,8 +16,8 @@ body {
   line-height: 1;
 }
 
-/* CSS BASE
-ESTILOS PARA COMPONENTES COMUNS: HEADER, FOOTER */
+/* ESTILOS PARA COMPONENTES COMUNS: HEADER, FOOTER  */
+
 body {
   min-height: 100vh;
   background-color: #f8f9fa;
@@ -92,6 +92,34 @@ header {
   display: flex;
 }
 
+main {
+  background-color: #fff;
+  width: 100%;
+  max-width: 954px;
+  margin: 64px auto 32px auto;
+  align-self: end;
+  min-height: calc(100vh - 64px - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+footer {
+  background-color: #f8f9fa;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 24px;
+  position: fixed;
+  z-index: 3;
+  bottom: 0px;
+}
+
+.footer-container {
+  width: 954px;
+  text-align: center;
+}
+
 @media screen and (max-width: 750px) {
   .header-titulo-desktop {
     display: none;
@@ -132,32 +160,4 @@ header {
     margin-right: 15px;
     cursor: pointer;
   }
-}
-
-main {
-  background-color: #fff;
-  width: 100%;
-  max-width: 954px;
-  margin: 64px auto 32px auto;
-  align-self: end;
-  min-height: calc(100vh - 64px - 32px);
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-}
-
-footer {
-  background-color: #f8f9fa;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 24px;
-  position: fixed;
-  z-index: 3;
-  bottom: 0px;
-}
-
-.footer-container {
-  width: 954px;
-  text-align: center;
 }
